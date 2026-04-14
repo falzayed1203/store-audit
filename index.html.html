@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Store Audit Checklist — Al Othaim Fashion</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F4F3EF;
+  --surface: #FFFFFF;
+  --border: #E2E0D8;
+  --text: #1A1917;
+  --muted: #7A7870;
+  --accent: #1A3C5E;
+  --accent-light: #E8EFF5;
+  --green: #1D6A47;
+  --green-light: #E6F4ED;
+  --red: #C0392B;
+  --red-light: #FCECEA;
+  --amber: #B7621A;
+  --amber-light: #FDF3E7;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 0 0 80px; }
+
+.topbar { background: var(--accent); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.topbar-logo { width: 32px; height: 32px; background: rgba(255,255,255,0.15); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.topbar-logo svg { width: 18px; height: 18px; }
+.topbar-title { font-size: 15px; font-weight: 600; color: #fff; }
+.topbar-sub { font-size: 11px; color: rgba(255,255,255,0.6); margin-top: 1px; }
+.topbar-score { font-family: 'DM Mono', monospace; font-size: 13px; color: rgba(255,255,255,0.9); background: rgba(255,255,255,0.12); padding: 6px 12px; border-radius: 6px; }
+
+.progress-bar { height: 3px; background: rgba(255,255,255,0.2); }
+.progress-fill { height: 100%; background: #4AAEE8; transition: width 0.4s ease; width: 0%; }
+
+.container { max-width: 680px; margin: 0 auto; padding: 24px 16px; }
+
+.info-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); }
+.info-card-title { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 14px; }
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.info-grid.four { grid-template-columns: 1fr 1fr; }
+.field-label { font-size: 11px; font-weight: 500; color: var(--muted); margin-bottom: 5px; }
+.field-input { width: 100%; font-family: 'DM Sans', sans-serif; font-size: 13px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); outline: none; transition: border-color 0.15s; }
+.field-input:focus { border-color: var(--accent); background: #fff; }
+.search-wrap { position: relative; }
+.search-input { width: 100%; font-family: 'DM Sans', sans-serif; font-size: 13px; padding: 9px 12px 9px 34px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); outline: none; transition: border-color 0.15s; }
+.search-input:focus { border-color: var(--accent); background: #fff; }
+.search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.dropdown { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.12); max-height: 220px; overflow-y: auto; z-index: 200; display: none; }
+.dropdown.open { display: block; }
+.dropdown-item { padding: 9px 12px; font-size: 13px; cursor: pointer; border-bottom: 1px solid var(--border); transition: background 0.1s; }
+.dropdown-item:last-child { border-bottom: none; }
+.dropdown-item:hover, .dropdown-item.active { background: var(--accent-light); color: var(--accent); }
+.dropdown-item .item-brand { font-weight: 500; }
+.dropdown-item .item-mall { color: var(--muted); font-size: 12px; }
+.dropdown-empty { padding: 12px; text-align: center; font-size: 13px; color: var(--muted); }
+.selected-tag { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-light); color: var(--accent); font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 6px; margin-top: 6px; }
+.selected-tag button { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 14px; line-height: 1; padding: 0; }
+
+.overview { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); }
+.overview-top { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.donut { flex-shrink: 0; }
+.overview-info { flex: 1; }
+.overview-title { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.overview-sub { font-size: 13px; color: var(--muted); }
+.overview-pending { font-size: 12px; font-weight: 500; color: var(--amber); margin-top: 6px; }
+.sec-rows { display: flex; flex-direction: column; gap: 6px; }
+.sec-row { display: flex; align-items: center; gap: 10px; }
+.sec-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.sec-name { font-size: 12px; color: var(--muted); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sec-track { flex: 2; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.sec-bar { height: 100%; border-radius: 2px; transition: width 0.4s; width: 0%; }
+.sec-count { font-size: 11px; color: var(--muted); min-width: 32px; text-align: right; font-family: 'DM Mono', monospace; }
+
+.section-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; box-shadow: var(--shadow); overflow: hidden; }
+.section-header { padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none; }
+.section-header:hover { background: var(--bg); }
+.sec-icon { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.sec-hinfo { flex: 1; min-width: 0; }
+.sec-hname { font-size: 14px; font-weight: 600; color: var(--text); }
+.sec-hbar-wrap { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.sec-htrack { flex: 1; height: 3px; border-radius: 2px; overflow: hidden; }
+.sec-hfill { height: 100%; border-radius: 2px; transition: width 0.4s; width: 0%; }
+.sec-hlbl { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+.chevron { transition: transform 0.2s; flex-shrink: 0; color: var(--muted); }
+.chevron.open { transform: rotate(180deg); }
+
+.items-body { border-top: 1px solid var(--border); display: none; }
+.items-body.open { display: block; }
+.item { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-bottom: 1px solid var(--border); }
+.item:last-of-type { border-bottom: none; }
+.item-text { flex: 1; font-size: 13px; color: var(--text); line-height: 1.4; }
+.item-text.priority-text::before { content: ''; display: inline-block; width: 6px; height: 6px; background: var(--red); border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.item-options { display: flex; gap: 4px; flex-shrink: 0; }
+.opt-btn { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 500; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+.opt-btn:hover { border-color: var(--accent); color: var(--accent); }
+.opt-btn.selected-pass { background: var(--green-light); border-color: var(--green); color: var(--green); }
+.opt-btn.selected-fail { background: var(--red-light); border-color: var(--red); color: var(--red); }
+.opt-btn.selected-na { background: var(--amber-light); border-color: var(--amber); color: var(--amber); }
+.notes-wrap { padding: 10px 16px 14px; border-top: 1px solid var(--border); }
+.notes-label { font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+textarea { width: 100%; font-family: 'DM Sans', sans-serif; font-size: 12px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); resize: none; min-height: 52px; outline: none; }
+textarea:focus { border-color: var(--accent); background: #fff; }
+
+.overall-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); }
+.overall-title { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 14px; }
+.radio-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+.radio-opt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.15s; }
+.radio-opt:hover { border-color: var(--accent); background: var(--accent-light); }
+.radio-opt.selected { border-color: var(--accent); background: var(--accent-light); }
+.radio-circle { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--border); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+.radio-opt.selected .radio-circle { border-color: var(--accent); background: var(--accent); }
+.radio-dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; display: none; }
+.radio-opt.selected .radio-dot { display: block; }
+.radio-label { font-size: 13px; color: var(--text); }
+
+.submit-bar { background: var(--surface); border-top: 1px solid var(--border); padding: 16px; position: fixed; bottom: 0; left: 0; right: 0; display: flex; gap: 10px; justify-content: center; z-index: 100; }
+.btn-submit { font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; padding: 12px 32px; background: var(--accent); color: #fff; border: none; border-radius: 10px; cursor: pointer; transition: all 0.15s; flex: 1; max-width: 400px; }
+.btn-submit:hover { background: #152f4a; }
+.btn-submit:disabled { background: var(--muted); cursor: not-allowed; }
+.btn-reset { font-family: 'DM Sans', sans-serif; font-size: 13px; padding: 12px 20px; background: transparent; color: var(--muted); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+.btn-reset:hover { background: var(--bg); }
+
+.success-screen { display: none; position: fixed; inset: 0; background: var(--bg); z-index: 999; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+.success-screen.show { display: flex; }
+.success-icon { width: 72px; height: 72px; background: var(--green-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+.success-title { font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.success-sub { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+.success-score { font-size: 48px; font-weight: 700; color: var(--accent); font-family: 'DM Mono', monospace; margin: 16px 0 4px; }
+.success-grade { font-size: 14px; font-weight: 500; padding: 6px 16px; border-radius: 20px; display: inline-block; margin-bottom: 24px; }
+.btn-new { font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; padding: 13px 32px; background: var(--accent); color: #fff; border: none; border-radius: 10px; cursor: pointer; }
+.legend { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+.legend-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
+
+@media(max-width:480px) {
+  .info-grid { grid-template-columns: 1fr; }
+  .item-options { flex-direction: column; gap: 3px; }
+  .opt-btn { padding: 4px 8px; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-logo">
+      <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="3" y="5" width="14" height="12" rx="2" stroke="white" stroke-width="1.5"/>
+        <path d="M7 5V4a3 3 0 016 0v1" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M7 10h6M7 13h4" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="topbar-title">Store Audit Checklist</div>
+      <div class="topbar-sub">Al Othaim Fashion</div>
+    </div>
+  </div>
+  <div class="topbar-score" id="top-score">0 / 44</div>
+</div>
+<div class="progress-bar"><div class="progress-fill" id="top-progress"></div></div>
+
+<div class="container">
+
+  <!-- Audit Info -->
+  <div class="info-card">
+    <div class="info-card-title">Audit Information</div>
+    <div class="info-grid" style="margin-bottom:12px">
+      <div>
+        <div class="field-label">Auditor Name</div>
+        <input class="field-input" type="text" id="f-auditor" placeholder="Full name">
+      </div>
+      <div>
+        <div class="field-label">Audit Date</div>
+        <input class="field-input" type="date" id="f-date">
+      </div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div class="field-label">Brand</div>
+      <div class="search-wrap" id="brand-wrap">
+        <svg class="search-icon" width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4" stroke="currentColor" stroke-width="1.3"/><path d="M9.5 9.5L12 12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        <input class="search-input" id="brand-search" placeholder="Search brand..." autocomplete="off">
+        <div class="dropdown" id="brand-dropdown"></div>
+        <div id="brand-selected"></div>
+      </div>
+    </div>
+    <div style="margin-bottom:4px">
+      <div class="field-label">Mall</div>
+      <div class="search-wrap" id="mall-wrap">
+        <svg class="search-icon" width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4" stroke="currentColor" stroke-width="1.3"/><path d="M9.5 9.5L12 12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        <input class="search-input" id="mall-search" placeholder="Search mall..." autocomplete="off">
+        <div class="dropdown" id="mall-dropdown"></div>
+        <div id="mall-selected"></div>
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <div class="field-label">Shift</div>
+      <select class="field-input" id="f-shift">
+        <option value="">Select shift</option>
+        <option>Morning</option>
+        <option>Afternoon</option>
+        <option>Evening</option>
+        <option>Full Day</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Overview -->
+  <div class="overview">
+    <div class="overview-top">
+      <div class="donut">
+        <svg width="72" height="72" viewBox="0 0 72 72">
+          <circle cx="36" cy="36" r="28" fill="none" stroke="#E2E0D8" stroke-width="8"/>
+          <circle cx="36" cy="36" r="28" fill="none" stroke="#1A3C5E" stroke-width="8"
+            stroke-dasharray="175.9" stroke-dashoffset="175.9" stroke-linecap="round"
+            transform="rotate(-90 36 36)" id="donut-arc"/>
+          <text x="36" y="33" text-anchor="middle" font-size="13" font-weight="600" fill="#1A1917" font-family="DM Mono">
+            <tspan id="donut-pct">0%</tspan>
+          </text>
+          <text x="36" y="45" text-anchor="middle" font-size="8" fill="#7A7870" font-family="DM Sans">done</text>
+        </svg>
+      </div>
+      <div class="overview-info">
+        <div class="overview-title" id="ov-title">Audit not started</div>
+        <div class="overview-sub" id="ov-sub">0 of 44 items completed</div>
+        <div class="overview-pending" id="ov-pending">44 pending</div>
+      </div>
+    </div>
+    <div class="sec-rows" id="sec-overview"></div>
+  </div>
+
+  <div class="legend"><div class="legend-dot"></div> Red dot = priority item</div>
+
+  <!-- Sections -->
+  <div id="sections-wrap"></div>
+
+  <!-- Overall Assessment -->
+  <div class="overall-card">
+    <div class="overall-title">Overall Assessment</div>
+    <div class="radio-group" id="overall-group">
+      <div class="radio-opt" onclick="selectOverall(this, 'Excellent — no issues found')">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <div class="radio-label">Excellent — no issues found</div>
+      </div>
+      <div class="radio-opt" onclick="selectOverall(this, 'Good — minor issues only')">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <div class="radio-label">Good — minor issues only</div>
+      </div>
+      <div class="radio-opt" onclick="selectOverall(this, 'Needs improvement — several issues')">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <div class="radio-label">Needs improvement — several issues</div>
+      </div>
+      <div class="radio-opt" onclick="selectOverall(this, 'Poor — major issues requiring immediate action')">
+        <div class="radio-circle"><div class="radio-dot"></div></div>
+        <div class="radio-label">Poor — major issues requiring immediate action</div>
+      </div>
+    </div>
+    <div class="field-label">Summary of key issues found</div>
+    <textarea id="f-issues" placeholder="Describe any issues observed..." style="margin-bottom:12px"></textarea>
+    <div class="field-label">Immediate actions required</div>
+    <textarea id="f-actions" placeholder="List any actions that need to be taken immediately..."></textarea>
+  </div>
+
+</div>
+
+<div class="submit-bar">
+  <button class="btn-reset" onclick="resetAll()">Reset</button>
+  <button class="btn-submit" id="btn-submit" onclick="submitAudit()">Submit Audit</button>
+</div>
+
+<div class="success-screen" id="success-screen">
+  <div class="success-icon">
+    <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="M6 16l7 7L26 9" stroke="#1D6A47" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="success-title">Audit Submitted</div>
+  <div class="success-sub" id="success-store"></div>
+  <div class="success-score" id="success-score">0%</div>
+  <div class="success-grade" id="success-grade"></div>
+  <div class="success-sub" id="success-detail"></div>
+  <button class="btn-new" onclick="newAudit()" style="margin-top:24px">Start New Audit</button>
+</div>
+
+<script>
+var GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbwr7ePjbMeP-CaBlVHn1MnLI_wCtDWe1MQGq3SnidoKSsmWwpfWjLjH_Ap4DcKAQR-O/exec";
+
+var STORES = [
+  ["Aldo","Park Avenues","Central"],["Aldo","Salam Mall, Riyadh","Central"],["Aldo","Granada Mall","Central"],["Aldo","The View","Central"],["Aldo","Panorama Mall, Riyadh","Central"],["Aldo","Al Nakheel Mall, Riyadh","Central"],["Aldo","Tala Mall, Riyadh","Central"],["Aldo","Hamra Mall, Riyadh","Central"],["Aldo","Galleria Mall, Riyadh","Central"],["Aldo","Hayat Mall, Riyadh","Central"],["Aldo","Othaim Mall, Rabwa","Central"],["Aldo","Riyadh Park","Central"],
+  ["Aldo Accessories","Othaim Mall, Rabwa","Central"],["Aldo Accessories","Salam Mall, Riyadh","Central"],["Aldo Accessories","Hamra Mall, Riyadh","Central"],["Aldo Accessories","Hayat Mall, Riyadh","Central"],["Aldo Accessories","Al Nakheel Mall, Riyadh","Central"],["Aldo Accessories","Galleria Mall, Riyadh","Central"],["Aldo Accessories","Panorama Mall, Riyadh","Central"],
+  ["Bijou Brigitte","Al Nakheel Mall, Riyadh","Central"],["Bijou Brigitte","Galleria Mall, Riyadh","Central"],["Bijou Brigitte","Hayat Mall, Riyadh","Central"],["Bijou Brigitte","Panorama Mall, Riyadh","Central"],["Bijou Brigitte","The View","Central"],
+  ["Call it Spring","Al Nakheel Mall, Riyadh","Central"],["Call it Spring","Hamra Mall, Riyadh","Central"],["Call it Spring","Salam Mall, Riyadh","Central"],["Call it Spring","The View","Central"],["Call it Spring","Othaim Mall, Rabwa","Central"],["Call it Spring","Panorama Mall, Riyadh","Central"],
+  ["Flormar","Al Nakheel Mall, Riyadh","Central"],["Flormar","Galleria Mall, Riyadh","Central"],["Flormar","Hamra Mall, Riyadh","Central"],["Flormar","Hayat Mall, Riyadh","Central"],["Flormar","Panorama Mall, Riyadh","Central"],["Flormar","Salam Mall, Riyadh","Central"],["Flormar","Tala Mall, Riyadh","Central"],["Flormar","The View","Central"],["Flormar","Othaim Mall, Rabwa","Central"],["Flormar","Riyadh Park","Central"],["Flormar","Park Avenues","Central"],["Flormar","Othaim Khurais","Central"],
+  ["GOLDEN ROSE","Othaim Mall, Rabwa","Central"],["GOLDEN ROSE","Hayat Mall, Riyadh","Central"],
+  ["Grand Outlet","Othaim Khurais","Central"],
+  ["Jimmy Key","Panorama Mall, Riyadh","Central"],
+  ["Kiabi","Othaim Mall, Rabwa","Central"],["Kiabi","Othaim Khurais","Central"],["Kiabi","Granada Mall","Central"],["Kiabi","Riyadh Park","Central"],
+  ["La Vie En Rose","Salam Mall, Riyadh","Central"],["La Vie En Rose","Hayat Mall, Riyadh","Central"],["La Vie En Rose","Galleria Mall, Riyadh","Central"],["La Vie En Rose","Othaim Mall, Rabwa","Central"],["La Vie En Rose","Panorama Mall, Riyadh","Central"],["La Vie En Rose","Al Nakheel Mall, Riyadh","Central"],["La Vie En Rose","Tala Mall, Riyadh","Central"],["La Vie En Rose","Hamra Mall, Riyadh","Central"],["La Vie En Rose","The View","Central"],
+  ["Lasenza","Hamra Mall, Riyadh","Central"],["Lasenza","Hayat Mall, Riyadh","Central"],["Lasenza","Othaim Mall, Rabwa","Central"],["Lasenza","Tala Mall, Riyadh","Central"],["Lasenza","Kingdom Center","Central"],["Lasenza","Al Nakheel Mall, Riyadh","Central"],["Lasenza","Galleria Mall, Riyadh","Central"],["Lasenza","Panorama Mall, Riyadh","Central"],["Lasenza","Granada Mall","Central"],
+  ["LC Waikiki","Hayat Mall, Riyadh","Central"],["LC Waikiki","Othaim Khurais","Central"],["LC Waikiki","Riyadh Park","Central"],
+  ["Marie France","Al Nakheel Mall, Riyadh","Central"],["Marie France","Hayat Mall, Riyadh","Central"],["Marie France","The View","Central"],
+  ["Marwa","Othaim Mall, Rabwa","Central"],
+  ["Monsoon/Accessorize","Al Nakheel Mall, Riyadh","Central"],["Monsoon/Accessorize","Galleria Mall, Riyadh","Central"],["Monsoon/Accessorize","Hayat Mall, Riyadh","Central"],["Monsoon/Accessorize","Granada Mall","Central"],["Monsoon/Accessorize","Panorama Mall, Riyadh","Central"],["Monsoon/Accessorize","Salam Mall, Riyadh","Central"],
+  ["OVS","Othaim Mall, Rabwa","Central"],["OVS","Othaim Khurais","Central"],["OVS","Granada Mall","Central"],["OVS","Riyadh Park","Central"],
+  ["OXXO","Al Nakheel Mall, Riyadh","Central"],["OXXO","Galleria Mall, Riyadh","Central"],["OXXO","Hayat Mall, Riyadh","Central"],["OXXO","Hamra Mall, Riyadh","Central"],["OXXO","Panorama Mall, Riyadh","Central"],["OXXO","Othaim Mall, Rabwa","Central"],
+  ["Parfois","Othaim Mall, Rabwa","Central"],["Parfois","Othaim Khurais","Central"],
+  ["Quiz","Al Nakheel Mall, Riyadh","Central"],["Quiz","Galleria Mall, Riyadh","Central"],["Quiz","Hayat Mall, Riyadh","Central"],["Quiz","Panorama Mall, Riyadh","Central"],["Quiz","Othaim Mall, Rabwa","Central"],
+  ["Springfield","Al Nakheel Mall, Riyadh","Central"],
+  ["Undiz","Al Nakheel Mall, Riyadh","Central"],["Undiz","Hamra Mall, Riyadh","Central"],["Undiz","Panorama Mall, Riyadh","Central"],["Undiz","Salam Mall, Riyadh","Central"],
+  ["Women'secret","Al Nakheel Mall, Riyadh","Central"],["Women'secret","Galleria Mall, Riyadh","Central"],["Women'secret","Hamra Mall, Riyadh","Central"],["Women'secret","Hayat Mall, Riyadh","Central"],["Women'secret","Othaim Mall, Rabwa","Central"],["Women'secret","Panorama Mall, Riyadh","Central"],["Women'secret","Tala Mall, Riyadh","Central"],["Women'secret","The View","Central"],["Women'secret","Granada Mall","Central"],
+  ["Ziddy","Al Nakheel Mall, Riyadh","Central"],["Ziddy","Galleria Mall, Riyadh","Central"],["Ziddy","Panorama Mall, Riyadh","Central"],["Ziddy","Hamra Mall, Riyadh","Central"],["Ziddy","Othaim Mall, Rabwa","Central"],["Ziddy","Othaim Mall, Ehsa","Central"],
+  ["Aldo","Othaim Mall, Ehsa","Eastern"],["Aldo","Ehsa Mall, Hofuf","Eastern"],["Aldo","Al Nakheel Mall, Dammam","Eastern"],["Aldo","Corniche Khobar","Eastern"],["Aldo","Mall of Dhahran","Eastern"],["Aldo","Al Rashid Mall, Khobar","Eastern"],["Aldo","Jubail Mall","Eastern"],["Aldo","Othaim Mall, Dammam","Eastern"],
+  ["Aldo Accessories","Ehsa Mall, Hofuf","Eastern"],["Aldo Accessories","Jubail Mall","Eastern"],["Aldo Accessories","Mall of Dhahran","Eastern"],["Aldo Accessories","Al Nakheel Mall, Dammam","Eastern"],
+  ["Bijou Brigitte","Mall Of Dhahran","Eastern"],
+  ["Call it Spring","Mall of Dhahran","Eastern"],["Call it Spring","Al Nakheel Mall, Dammam","Eastern"],["Call it Spring","Ehsa Mall, Hofuf","Eastern"],
+  ["Flormar","Al Nakheel Mall, Dammam","Eastern"],["Flormar","Ehsa Mall, Hofuf","Eastern"],["Flormar","Jubail Mall","Eastern"],["Flormar","Mall Of Dhahran","Eastern"],["Flormar","Othaim Mall, Dammam","Eastern"],["Flormar","Othaim Mall, Ehsa","Eastern"],
+  ["GOLDEN ROSE","Othaim Mall, Ehsa","Eastern"],["GOLDEN ROSE","Othaim Mall, Dammam","Eastern"],
+  ["Grand Outlet","Othaim Mall, Dammam","Eastern"],
+  ["Kiabi","Othaim Mall, Dammam","Eastern"],["Kiabi","Mall Of Dhahran","Eastern"],["Kiabi","Othaim Mall, Ehsa","Eastern"],
+  ["La Vie En Rose","Ehsa Mall, Hofuf","Eastern"],["La Vie En Rose","Mall of Dhahran","Eastern"],["La Vie En Rose","Al Rashid Mall, Khobar","Eastern"],["La Vie En Rose","Othaim Mall, Dammam","Eastern"],["La Vie En Rose","Dareen Mall","Eastern"],["La Vie En Rose","Al Nakheel Mall, Dammam","Eastern"],["La Vie En Rose","Jubail Mall","Eastern"],["La Vie En Rose","Othaim Mall, Ehsa","Eastern"],
+  ["Lasenza","Al Nakheel Mall, Dammam","Eastern"],["Lasenza","Dareen Mall","Eastern"],["Lasenza","Mall Of Dhahran","Eastern"],["Lasenza","Othaim Mall, Dammam","Eastern"],
+  ["LC Waikiki","Othaim Mall, Ehsa","Eastern"],
+  ["Marwa","Othaim Mall, Dammam","Eastern"],["Marwa","Othaim Mall, Ehsa","Eastern"],
+  ["Monsoon/Accessorize","Al Nakheel Mall, Dammam","Eastern"],["Monsoon/Accessorize","Mall Of Dhahran","Eastern"],["Monsoon/Accessorize","Othaim Mall, Dammam","Eastern"],
+  ["OVS","Othaim Mall, Ehsa","Eastern"],["OVS","Mall Of Dhahran","Eastern"],["OVS","Al Nakheel Mall, Dammam","Eastern"],["OVS","Othaim Mall, Dammam","Eastern"],
+  ["OXXO","Al Nakheel Mall, Dammam","Eastern"],["OXXO","Mall Of Dhahran","Eastern"],
+  ["Parfois","Othaim Mall, Dammam","Eastern"],["Parfois","Othaim Mall, Ehsa","Eastern"],
+  ["Quiz","Al Nakheel Mall, Dammam","Eastern"],["Quiz","Dareen Mall","Eastern"],["Quiz","Ehsa Mall, Hofuf","Eastern"],["Quiz","Mall Of Dhahran","Eastern"],["Quiz","Othaim Mall, Dammam","Eastern"],["Quiz","Othaim Mall, Ehsa","Eastern"],
+  ["Springfield","Al Nakheel Mall, Dammam","Eastern"],
+  ["Undiz","Al Nakheel Mall, Dammam","Eastern"],["Undiz","Mall Of Dhahran","Eastern"],
+  ["Women'secret","Al Nakheel Mall, Dammam","Eastern"],["Women'secret","Galleria Mall, Jubail","Eastern"],["Women'secret","Mall Of Dhahran","Eastern"],["Women'secret","Othaim Mall, Dammam","Eastern"],["Women'secret","Othaim Mall, Ehsa","Eastern"],
+  ["Ziddy","Al Nakheel Mall, Dammam","Eastern"],["Ziddy","Mall Of Dhahran","Eastern"],
+  ["Aldo","Tabuk Park","North"],["Aldo","Othaim Mall, Kafji","North"],
+  ["Aldo Accessories","Tabuk Park","North"],["Aldo Accessories","Nakhil Plaza, Qassim","North"],
+  ["Call it Spring","Nakhil Plaza, Qassim","North"],
+  ["Flormar","Othaim Mall, Hail","North"],["Flormar","Othaim Mall, Hafar Al Batin","North"],["Flormar","Othaim Onaiza","North"],["Flormar","Othaim Mall, Arar","North"],["Flormar","Othaim Mall, Kafji","North"],
+  ["GOLDEN ROSE","Othaim Mall, Hail","North"],["GOLDEN ROSE","Othaim Mall, Arar","North"],["GOLDEN ROSE","Othaim Onaiza","North"],["GOLDEN ROSE","Othaim Mall, Hafar Al Batin","North"],["GOLDEN ROSE","Othaim Mall, Kafji","North"],
+  ["Grand Outlet","Othaim Mall, Hail","North"],["Grand Outlet","Othaim Mall, Onaiza","North"],["Grand Outlet","Othaim Mall, Arar","North"],["Grand Outlet","Othaim Mall, Hafar Al Batin","North"],["Grand Outlet","Othaim Mall, Kafji","North"],
+  ["Kiabi","Othaim Onaiza","North"],["Kiabi","Othaim Mall, Hail","North"],["Kiabi","Othaim Mall, Arar","North"],["Kiabi","Tabuk Park","North"],["Kiabi","Othaim Mall, Kafji","North"],["Kiabi","Othaim Mall, Hafar Al Batin","North"],
+  ["La Vie En Rose","Nakhil Plaza, Qassim","North"],["La Vie En Rose","Tabuk Park","North"],
+  ["LC Waikiki","Othaim Mall, Kafji","North"],
+  ["Marwa","Othaim Mall, Hail","North"],["Marwa","Othaim Mall, Kafji","North"],
+  ["OVS","Othaim Onaiza","North"],["OVS","Othaim Mall, Arar","North"],["OVS","Othaim Mall, Kafji","North"],["OVS","Othaim Mall, Hafar Al Batin","North"],
+  ["Parfois","Othaim Mall, Hail","North"],["Parfois","Othaim Mall, Kafji","North"],
+  ["Quiz","Nakhil Plaza, Qassim","North"],["Quiz","Othaim Mall, Arar","North"],
+  ["Women'secret","Othaim Mall, Hafar Al Batin","North"],["Women'secret","Othaim Mall, Kafji","North"],
+  ["Ziddy","Othaim Mall, Hail","North"],["Ziddy","Othaim Mall, Arar","North"],["Ziddy","Othaim Mall, Hafar Al Batin","North"],["Ziddy","Othaim Mall, Kafji","North"],
+  ["Aldo","U Walk, Jeddah","Western"],["Aldo","Thahlia St","Western"],["Aldo","Andalus Mall, Jeddah","Western"],["Aldo","Aziz Mall, Jeddah","Western"],["Aldo","Danah Mall, Yanbu","Western"],["Aldo","Jouri Mall, Taif","Western"],["Aldo","Salam Mall, Jeddah","Western"],["Aldo","Red Sea Mall","Western"],["Aldo","Makkah Mall","Western"],["Aldo","Haifa Mall, Jeddah","Western"],["Aldo","Jeddah Park Mall","Western"],["Aldo","Al Yasmin Mall, Jeddah","Western"],["Aldo","Al Baha Mall","Western"],["Aldo","Abraj Al Bait","Western"],["Aldo","Mall Of Arabia, Jeddah","Western"],["Aldo","Al Noor, Madinah","Western"],
+  ["Aldo Accessories","U Walk, Jeddah","Western"],["Aldo Accessories","Red Sea Mall","Western"],["Aldo Accessories","Mall Of Arabia, Jeddah","Western"],["Aldo Accessories","Abraj Al Bait","Western"],["Aldo Accessories","Makkah Mall","Western"],["Aldo Accessories","Salam Mall, Jeddah","Western"],["Aldo Accessories","Danah Mall, Yanbu","Western"],["Aldo Accessories","Andalus Mall, Jeddah","Western"],["Aldo Accessories","Haifa Mall, Jeddah","Western"],["Aldo Accessories","Jouri Mall, Taif","Western"],["Aldo Accessories","Aziz Mall, Jeddah","Western"],["Aldo Accessories","Al Noor, Madinah","Western"],["Aldo Accessories","Al Yasmin Mall, Jeddah","Western"],
+  ["Bijou Brigitte","Jouri Mall, Taif","Western"],["Bijou Brigitte","Mall Of Arabia, Jeddah","Western"],
+  ["Call it Spring","Aziz Mall, Jeddah","Western"],["Call it Spring","Haifa Mall, Jeddah","Western"],["Call it Spring","Mall Of Arabia, Jeddah","Western"],["Call it Spring","Jeddah Park Mall","Western"],["Call it Spring","Salam Mall, Jeddah","Western"],["Call it Spring","Al Yasmin Mall, Jeddah","Western"],["Call it Spring","Makkah Mall","Western"],["Call it Spring","Jouri Mall, Taif","Western"],["Call it Spring","Al Noor, Madinah","Western"],
+  ["Flormar","Al Noor, Madinah","Western"],["Flormar","Al Yasmin Mall, Jeddah","Western"],["Flormar","Aziz Mall, Jeddah","Western"],["Flormar","Haifa Mall, Jeddah","Western"],["Flormar","Hijaz Makkah","Western"],["Flormar","Jouri Mall, Taif","Western"],["Flormar","Makkah Mall","Western"],["Flormar","Mall Of Arabia, Jeddah","Western"],["Flormar","Jeddah Park Mall","Western"],["Flormar","Al Baha Mall","Western"],["Flormar","Danah Mall, Yanbu","Western"],
+  ["GOLDEN ROSE","Al Yasmin Mall, Jeddah","Western"],["GOLDEN ROSE","Jeddah Park Mall","Western"],["GOLDEN ROSE","Al Noor, Madinah","Western"],["GOLDEN ROSE","Makkah Mall","Western"],
+  ["Kiabi","Andalus Mall, Jeddah","Western"],["Kiabi","Salam Mall, Jeddah","Western"],["Kiabi","Al Yasmin Mall, Jeddah","Western"],
+  ["La Vie En Rose","Hijaz Makkah","Western"],["La Vie En Rose","Aziz Mall, Jeddah","Western"],["La Vie En Rose","Haifa Mall, Jeddah","Western"],["La Vie En Rose","Makkah Mall","Western"],["La Vie En Rose","Danah Mall, Yanbu","Western"],["La Vie En Rose","Jouri Mall, Taif","Western"],["La Vie En Rose","Al Yasmin Mall, Jeddah","Western"],["La Vie En Rose","Jeddah Park Mall","Western"],["La Vie En Rose","Mall Of Arabia, Jeddah","Western"],
+  ["Lasenza","Al Noor, Madinah","Western"],["Lasenza","Jouri Mall, Taif","Western"],["Lasenza","Makkah Mall","Western"],["Lasenza","Mall Of Arabia, Jeddah","Western"],["Lasenza","Salam Mall, Jeddah","Western"],
+  ["LC Waikiki","Al Baha Mall","Western"],
+  ["Marie France","Mall Of Arabia, Jeddah","Western"],
+  ["Monsoon/Accessorize","Danah Mall, Yanbu","Western"],["Monsoon/Accessorize","Al Noor, Madinah","Western"],["Monsoon/Accessorize","Andalus Mall, Jeddah","Western"],["Monsoon/Accessorize","Jouri Mall, Taif","Western"],["Monsoon/Accessorize","Makkah Mall","Western"],["Monsoon/Accessorize","Mall Of Arabia, Jeddah","Western"],["Monsoon/Accessorize","Red Sea Mall","Western"],["Monsoon/Accessorize","Salam Mall, Jeddah","Western"],
+  ["OVS","Al Rashid Mall, Abha","Western"],["OVS","Red Sea Mall","Western"],
+  ["OXXO","Mall Of Arabia, Jeddah","Western"],["OXXO","Salam Mall, Jeddah","Western"],["OXXO","Al Noor, Madinah","Western"],["OXXO","Jeddah Park Mall","Western"],
+  ["Parfois","Red Sea Mall","Western"],["Parfois","Al Rashid Mall, Abha","Western"],
+  ["Quiz","Aziz Mall, Jeddah","Western"],["Quiz","Mall Of Arabia, Jeddah","Western"],["Quiz","Salam Mall, Jeddah","Western"],["Quiz","Al Noor, Madinah","Western"],["Quiz","Andalus Mall, Jeddah","Western"],
+  ["Springfield","Al Noor, Madinah","Western"],["Springfield","Haifa Mall, Jeddah","Western"],["Springfield","Mall Of Arabia, Jeddah","Western"],["Springfield","Salam Mall, Jeddah","Western"],["Springfield","Al Yasmin Mall, Jeddah","Western"],["Springfield","Jouri Mall, Taif","Western"],
+  ["Undiz","Mall Of Arabia, Jeddah","Western"],
+  ["Women'secret","Al Noor, Madinah","Western"],["Women'secret","Al Rashid Mall, Abha","Western"],["Women'secret","Jouri Mall, Taif","Western"],["Women'secret","Makkah Mall","Western"],["Women'secret","Mall Of Arabia, Jeddah","Western"],["Women'secret","Red Sea Mall","Western"],["Women'secret","Salam Mall, Jeddah","Western"],["Women'secret","Jeddah Park Mall","Western"],["Women'secret","Al Yasmin Mall, Jeddah","Western"],
+  ["Ziddy","Al Yasmin Mall, Jeddah","Western"],["Ziddy","Jouri Mall, Taif","Western"],["Ziddy","Mall Of Arabia, Jeddah","Western"],["Ziddy","Jeddah Park Mall","Western"],["Ziddy","Al Noor, Madinah","Western"],["Ziddy","Red Sea Mall","Western"]
+];
+
+var SECTIONS_DATA = [
+  {id:"wd", name:"1. Window Display", color:"#1A3C5E", bg:"#E8EFF5", items:[
+    {t:"Glass is clean and lighting is fully functional", p:true},
+    {t:"Promotion permit is available (if discounts are applied)", p:false},
+    {t:"Mannequins are well-arranged with professional styling", p:false},
+    {t:"Promotions/discounts are clearly visible (if applicable)", p:false},
+    {t:"Displayed items are available in-store with full size ranges", p:true},
+    {t:"Display aligns with the city's environment and current season", p:false},
+    {t:"Overall presentation is attractive and inviting", p:false}
+  ]},
+  {id:"sf", name:"2. Sales Floor & Product Display", color:"#185FA5", bg:"#E6F1FB", items:[
+    {t:"Entrance is clean and pathways are clear", p:true},
+    {t:"Products are organised according to guidelines", p:false},
+    {t:"Prices are clearly displayed and properly fixed", p:true},
+    {t:"Price points are accurate and match displayed items", p:true},
+    {t:"Best sellers are highlighted and available in full sizes", p:false},
+    {t:"Shelves are well-stocked without gaps or overcrowding", p:false},
+    {t:"All products are fully displayed (no replenishment needed)", p:false},
+    {t:"Store scent is pleasant", p:false},
+    {t:"All items are security-tagged", p:true},
+    {t:"Security system is fully operational", p:true},
+    {t:"Fire extinguishers are available and valid", p:true}
+  ]},
+  {id:"so", name:"3. Staff & Operations", color:"#534AB7", bg:"#EEEDFE", items:[
+    {t:"Staff uniforms are neat and compliant", p:false},
+    {t:"Staffing levels match the work schedule", p:true},
+    {t:"All employees are on time (no delays)", p:false},
+    {t:"Breaks are organised and within allowed time", p:false},
+    {t:"Staff are aware of current promotions", p:true},
+    {t:"Staff know their sales performance (daily/monthly/yearly)", p:false},
+    {t:"Staff actively greet customers", p:false},
+    {t:"No mobile phone distractions on the floor", p:false}
+  ]},
+  {id:"ca", name:"4. Cashier Area", color:"#B7621A", bg:"#FDF3E7", items:[
+    {t:"Area is clean and organised", p:true},
+    {t:"Return policy is clearly displayed", p:false},
+    {t:"Packaging bags are available and aligned with brand standards", p:false},
+    {t:"Prices match approved promotion guidelines (if applicable)", p:true},
+    {t:"Cash float is complete with no discrepancies", p:true},
+    {t:"Payment devices are functioning smoothly", p:true},
+    {t:"No exposed electrical wiring", p:true},
+    {t:"All employees are registered in the POS system", p:false},
+    {t:"Offline system is functional", p:false},
+    {t:"All biometric devices are working", p:false},
+    {t:"No pending technical issues", p:false}
+  ]},
+  {id:"sr", name:"5. Stock Room", color:"#1D6A47", bg:"#E6F4ED", items:[
+    {t:"Organised and clearly categorised", p:false},
+    {t:"Pathways are safe and easy to navigate", p:true},
+    {t:"No random overstock (all cartons are opened and sorted)", p:false},
+    {t:"No pending transfers awaiting dispatch", p:false},
+    {t:"No blocked or unprocessed inventory", p:false},
+    {t:"Best sellers are easily accessible", p:false},
+    {t:"Emergency exits are visible and unobstructed", p:true}
+  ]}
+];
+
+var state = {};
+var overallCondition = "";
+var selectedBrand = "";
+var selectedMall = "";
+var TOTAL = 44;
+
+// ---- INIT ----
+document.addEventListener("DOMContentLoaded", function() {
+  document.getElementById("f-date").value = new Date().toISOString().split("T")[0];
+  buildBrandDropdown();
+  buildMallDropdown();
+  buildSections();
+  buildOverview();
+  updateScores();
+  document.addEventListener("click", closeDropdowns);
+});
+
+// ---- BRAND DROPDOWN ----
+var brands = [];
+STORES.forEach(function(s) { if (brands.indexOf(s[0]) === -1) brands.push(s[0]); });
+brands.sort();
+
+function buildBrandDropdown() {
+  var input = document.getElementById("brand-search");
+  var dd = document.getElementById("brand-dropdown");
+  input.addEventListener("focus", function() { renderBrandList(input.value); dd.classList.add("open"); });
+  input.addEventListener("input", function() { renderBrandList(this.value); dd.classList.add("open"); selectedBrand = ""; updateMallDropdown(); });
+}
+
+function renderBrandList(q) {
+  var dd = document.getElementById("brand-dropdown");
+  var filtered = brands.filter(function(b) { return b.toLowerCase().indexOf(q.toLowerCase()) >= 0; });
+  if (filtered.length === 0) { dd.innerHTML = '<div class="dropdown-empty">No brands found</div>'; return; }
+  dd.innerHTML = filtered.map(function(b) {
+    return '<div class="dropdown-item" onclick="selectBrand(\'' + b.replace(/'/g,"\\'") + '\')">' + b + '</div>';
+  }).join("");
+}
+
+function selectBrand(brand) {
+  selectedBrand = brand;
+  document.getElementById("brand-search").value = brand;
+  document.getElementById("brand-dropdown").classList.remove("open");
+  selectedMall = "";
+  document.getElementById("mall-search").value = "";
+  document.getElementById("mall-selected").innerHTML = "";
+  updateMallDropdown();
+}
+
+// ---- MALL DROPDOWN ----
+function buildMallDropdown() {
+  var input = document.getElementById("mall-search");
+  var dd = document.getElementById("mall-dropdown");
+  input.addEventListener("focus", function() { renderMallList(input.value); dd.classList.add("open"); });
+  input.addEventListener("input", function() { renderMallList(this.value); dd.classList.add("open"); selectedMall = ""; });
+}
+
+function updateMallDropdown() {}
+
+function getMalls() {
+  var malls = [];
+  STORES.forEach(function(s) {
+    if (!selectedBrand || s[0] === selectedBrand) {
+      if (malls.indexOf(s[1]) === -1) malls.push(s[1]);
+    }
+  });
+  return malls.sort();
+}
+
+function renderMallList(q) {
+  var dd = document.getElementById("mall-dropdown");
+  var malls = getMalls();
+  var filtered = malls.filter(function(m) { return m.toLowerCase().indexOf(q.toLowerCase()) >= 0; });
+  if (filtered.length === 0) { dd.innerHTML = '<div class="dropdown-empty">No malls found</div>'; return; }
+  dd.innerHTML = filtered.map(function(m) {
+    var region = "";
+    STORES.forEach(function(s) { if (s[1] === m && (!selectedBrand || s[0] === selectedBrand)) region = s[2]; });
+    return '<div class="dropdown-item" onclick="selectMall(\'' + m.replace(/'/g,"\\'") + '\')">' +
+      '<span class="item-brand">' + m + '</span>' +
+      '<span class="item-mall"> — ' + region + '</span></div>';
+  }).join("");
+}
+
+function selectMall(mall) {
+  selectedMall = mall;
+  document.getElementById("mall-search").value = mall;
+  document.getElementById("mall-dropdown").classList.remove("open");
+}
+
+function closeDropdowns(e) {
+  if (!document.getElementById("brand-wrap").contains(e.target)) {
+    document.getElementById("brand-dropdown").classList.remove("open");
+  }
+  if (!document.getElementById("mall-wrap").contains(e.target)) {
+    document.getElementById("mall-dropdown").classList.remove("open");
+  }
+}
+
+// ---- BUILD SECTIONS ----
+function buildSections() {
+  var wrap = document.getElementById("sections-wrap");
+  SECTIONS_DATA.forEach(function(sec) {
+    var card = document.createElement("div");
+    card.className = "section-card";
+
+    var hdr = document.createElement("div");
+    hdr.className = "section-header";
+    hdr.innerHTML =
+      '<div class="sec-icon" style="background:' + sec.bg + '">' +
+        '<svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="1.5" stroke="' + sec.color + '" stroke-width="1.3"/><path d="M5 7h6M5 10h4" stroke="' + sec.color + '" stroke-width="1.3" stroke-linecap="round"/></svg>' +
+      '</div>' +
+      '<div class="sec-hinfo">' +
+        '<div class="sec-hname">' + sec.name + '</div>' +
+        '<div class="sec-hbar-wrap">' +
+          '<div class="sec-htrack" style="background:' + sec.bg + '"><div class="sec-hfill" id="shf-' + sec.id + '" style="background:' + sec.color + '"></div></div>' +
+          '<div class="sec-hlbl" id="shl-' + sec.id + '">0/' + sec.items.length + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<svg class="chevron open" id="chev-' + sec.id + '" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    hdr.onclick = function() { toggleSection(sec.id); };
+
+    var body = document.createElement("div");
+    body.className = "items-body open";
+    body.id = "ib-" + sec.id;
+
+    sec.items.forEach(function(item, idx) {
+      var key = sec.id + "_" + idx;
+      state[key] = null;
+      var row = document.createElement("div");
+      row.className = "item";
+      row.innerHTML =
+        '<div class="item-text' + (item.p ? " priority-text" : "") + '">' + item.t + '</div>' +
+        '<div class="item-options">' +
+          '<button class="opt-btn" id="btn-' + key + '-pass" onclick="setAnswer(\'' + key + '\',\'Pass\')">Pass</button>' +
+          '<button class="opt-btn" id="btn-' + key + '-fail" onclick="setAnswer(\'' + key + '\',\'Fail\')">Fail</button>' +
+          '<button class="opt-btn" id="btn-' + key + '-na" onclick="setAnswer(\'' + key + '\',\'N/A\')">N/A</button>' +
+        '</div>';
+      body.appendChild(row);
+    });
+
+    var notesRow = document.createElement("div");
+    notesRow.className = "notes-wrap";
+    notesRow.innerHTML = '<div class="notes-label">Section notes</div><textarea id="notes-' + sec.id + '" placeholder="Add any observations for this section..."></textarea>';
+    body.appendChild(notesRow);
+
+    card.appendChild(hdr);
+    card.appendChild(body);
+    wrap.appendChild(card);
+  });
+}
+
+function toggleSection(id) {
+  var body = document.getElementById("ib-" + id);
+  var chev = document.getElementById("chev-" + id);
+  body.classList.toggle("open");
+  chev.classList.toggle("open");
+}
+
+// ---- BUILD OVERVIEW ROWS ----
+function buildOverview() {
+  var wrap = document.getElementById("sec-overview");
+  SECTIONS_DATA.forEach(function(sec) {
+    var row = document.createElement("div");
+    row.className = "sec-row";
+    row.innerHTML =
+      '<div class="sec-dot" style="background:' + sec.color + '"></div>' +
+      '<div class="sec-name">' + sec.name + '</div>' +
+      '<div class="sec-track"><div class="sec-bar" id="ovb-' + sec.id + '" style="background:' + sec.color + '"></div></div>' +
+      '<div class="sec-count" id="ovc-' + sec.id + '">0/' + sec.items.length + '</div>';
+    wrap.appendChild(row);
+  });
+}
+
+// ---- ANSWER HANDLING ----
+function setAnswer(key, val) {
+  state[key] = val;
+  var parts = key.split("_");
+  var secId = parts[0];
+  ["pass","fail","na"].forEach(function(v) {
+    var btn = document.getElementById("btn-" + key + "-" + v);
+    btn.className = "opt-btn";
+  });
+  var selClass = val === "Pass" ? "selected-pass" : val === "Fail" ? "selected-fail" : "selected-na";
+  var selV = val === "Pass" ? "pass" : val === "Fail" ? "fail" : "na";
+  document.getElementById("btn-" + key + "-" + selV).className = "opt-btn " + selClass;
+  updateScores();
+}
+
+function selectOverall(el, val) {
+  document.querySelectorAll(".radio-opt").forEach(function(r) { r.classList.remove("selected"); });
+  el.classList.add("selected");
+  overallCondition = val;
+}
+
+// ---- SCORE UPDATE ----
+function updateScores() {
+  var totalDone = 0;
+  SECTIONS_DATA.forEach(function(sec) {
+    var done = 0;
+    sec.items.forEach(function(item, idx) {
+      if (state[sec.id + "_" + idx] !== null) done++;
+    });
+    var pct = Math.round(done / sec.items.length * 100);
+    document.getElementById("shf-" + sec.id).style.width = pct + "%";
+    document.getElementById("shl-" + sec.id).textContent = done + "/" + sec.items.length;
+    document.getElementById("ovb-" + sec.id).style.width = pct + "%";
+    document.getElementById("ovc-" + sec.id).textContent = done + "/" + sec.items.length;
+    totalDone += done;
+  });
+  var overall = Math.round(totalDone / TOTAL * 100);
+  document.getElementById("top-progress").style.width = overall + "%";
+  document.getElementById("top-score").textContent = totalDone + " / " + TOTAL;
+  document.getElementById("donut-arc").setAttribute("stroke-dashoffset", Math.round(175.9 * (1 - overall / 100)));
+  document.getElementById("donut-pct").textContent = overall + "%";
+  document.getElementById("ov-sub").textContent = totalDone + " of " + TOTAL + " items completed";
+  document.getElementById("ov-pending").textContent = (TOTAL - totalDone) + " pending";
+  var titles = ["Audit not started","In progress","Almost there!","Audit complete"];
+  var ti = overall === 100 ? 3 : overall >= 70 ? 2 : totalDone > 0 ? 1 : 0;
+  document.getElementById("ov-title").textContent = titles[ti];
+}
+
+function calculateFinalScore() {
+  var pass = 0, fail = 0, na = 0;
+  Object.keys(state).forEach(function(k) {
+    if (state[k] === "Pass") pass++;
+    else if (state[k] === "Fail") fail++;
+    else if (state[k] === "N/A") na++;
+  });
+  var applicable = pass + fail;
+  var pct = applicable > 0 ? Math.round(pass / applicable * 100) : 100;
+  return { pct: pct, pass: pass, fail: fail, na: na };
+}
+
+function getGrade(pct) {
+  if (pct >= 90) return { label: "A — Excellent", bg: "#E6F4ED", color: "#1D6A47" };
+  if (pct >= 80) return { label: "B — Good", bg: "#EAF3DE", color: "#27500A" };
+  if (pct >= 70) return { label: "C — Satisfactory", bg: "#FDF3E7", color: "#B7621A" };
+  if (pct >= 60) return { label: "D — Needs Improvement", bg: "#FCECEA", color: "#C0392B" };
+  return { label: "F — Critical", bg: "#FCECEA", color: "#C0392B" };
+}
+
+// ---- SUBMIT ----
+function submitAudit() {
+  var auditor = document.getElementById("f-auditor").value.trim();
+  var date = document.getElementById("f-date").value;
+  var shift = document.getElementById("f-shift").value;
+
+  if (!auditor) { alert("Please enter the auditor name."); return; }
+  if (!selectedBrand) { alert("Please select a brand."); return; }
+  if (!selectedMall) { alert("Please select a mall."); return; }
+  if (!shift) { alert("Please select a shift."); return; }
+  if (!overallCondition) { alert("Please select the overall store condition."); return; }
+
+  var unanswered = Object.keys(state).filter(function(k) { return state[k] === null; });
+  if (unanswered.length > 0) {
+    if (!confirm(unanswered.length + " items are unanswered. Submit anyway?")) return;
+  }
+
+  var score = calculateFinalScore();
+  var grade = getGrade(score.pct);
+
+  var payload = {
+    timestamp: new Date().toISOString(),
+    auditor: auditor,
+    date: date,
+    shift: shift,
+    brand: selectedBrand,
+    mall: selectedMall,
+    overallCondition: overallCondition,
+    issues: document.getElementById("f-issues").value,
+    actions: document.getElementById("f-actions").value,
+    score: score.pct,
+    grade: grade.label,
+    pass: score.pass,
+    fail: score.fail,
+    na: score.na,
+    responses: state
+  };
+
+  document.getElementById("btn-submit").disabled = true;
+  document.getElementById("btn-submit").textContent = "Submitting...";
+
+  if (GOOGLE_SHEET_URL && GOOGLE_SHEET_URL !== "YOUR_GOOGLE_SHEET_WEB_APP_URL_HERE") {
+    fetch(GOOGLE_SHEET_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function() { showSuccess(score, grade, auditor); })
+      .catch(function() { showSuccess(score, grade, auditor); });
+  } else {
+    showSuccess(score, grade, auditor);
+  }
+}
+
+function showSuccess(score, grade, auditor) {
+  document.getElementById("success-store").textContent = selectedBrand + " — " + selectedMall;
+  document.getElementById("success-score").textContent = score.pct + "%";
+  var gradeEl = document.getElementById("success-grade");
+  gradeEl.textContent = grade.label;
+  gradeEl.style.background = grade.bg;
+  gradeEl.style.color = grade.color;
+  document.getElementById("success-detail").textContent = score.pass + " passed · " + score.fail + " failed · " + score.na + " N/A";
+  document.getElementById("success-screen").classList.add("show");
+}
+
+function newAudit() {
+  document.getElementById("success-screen").classList.remove("show");
+  resetAll();
+}
+
+function resetAll() {
+  Object.keys(state).forEach(function(k) { state[k] = null; });
+  document.querySelectorAll(".opt-btn").forEach(function(b) { b.className = "opt-btn"; });
+  document.querySelectorAll(".radio-opt").forEach(function(r) { r.classList.remove("selected"); });
+  document.querySelectorAll("textarea").forEach(function(t) { t.value = ""; });
+  document.getElementById("f-auditor").value = "";
+  document.getElementById("f-shift").value = "";
+  document.getElementById("brand-search").value = "";
+  document.getElementById("mall-search").value = "";
+  document.getElementById("f-date").value = new Date().toISOString().split("T")[0];
+  selectedBrand = ""; selectedMall = ""; overallCondition = "";
+  document.getElementById("btn-submit").disabled = false;
+  document.getElementById("btn-submit").textContent = "Submit Audit";
+  updateScores();
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
